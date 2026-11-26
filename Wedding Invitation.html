@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Invitation 💍</title>
+<style>
+:root{--bg:#fff1f5;--fg:#4a1230;--yes:#e11d74;--yes-fg:#fff;--no:#e5e7eb;--no-fg:#374151;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0f17;--fg:#ffe4ef;--yes:#f43f8e;--yes-fg:#fff;--no:#3a3040;--no-fg:#e5e7eb;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c0f17;--fg:#ffe4ef;--yes:#f43f8e;--yes-fg:#fff;--no:#3a3040;--no-fg:#e5e7eb;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;text-align:center;padding:1rem;overflow:hidden}
+h1{font-size:clamp(1.6rem,6vw,3rem);margin:0;max-width:20ch}
+.emoji{font-size:4rem}
+.row{display:flex;gap:1.5rem;align-items:center;justify-content:center;height:64px;width:260px}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;border-radius:999px}
+#yes{background:var(--yes);color:var(--yes-fg);font-size:1.5rem;width:110px;height:56px;transition:all .45s cubic-bezier(.3,1.4,.5,1);z-index:5;display:flex;align-items:center;justify-content:center;padding:0}
+#no{background:var(--no);color:var(--no-fg);font-size:1.2rem;width:90px;height:48px;z-index:10;transition:left .25s,top .25s}
+#thanks{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:1rem;font-size:clamp(1.8rem,7vw,3.5rem);padding:1rem}
+#thanks.show{display:flex}
+.pop{animation:pop .6s ease}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div class="emoji">💍</div>
+<h1 id="q">Do you want to come to my wedding?</h1>
+<div class="row" id="row">
+  <button id="yes">Yes</button>
+  <button id="no">No</button>
+</div>
+<div id="thanks"><div class="emoji pop">🎉🥳🎊</div><div class="pop">Yay! See you at the wedding!</div></div>
+
+<script>
+(function(){
+  var yes=document.getElementById('yes'), no=document.getElementById('no');
+  var tries=0, MAX=7, base=null, last=0;
+  var texts=["Yes","Yes!","YES!","Yes, please!","Just say YES!","YES YES YES","CLICK ME!"];
+
+  function lerp(a,b,t){return a+(b-a)*t;}
+
+  function detach(){
+    if(base) return;
+    var r=yes.getBoundingClientRect();
+    base={l:r.left,t:r.top,w:r.width,h:r.height};
+    yes.style.position='fixed';
+    yes.style.left=base.l+'px'; yes.style.top=base.t+'px';
+    yes.style.width=base.w+'px'; yes.style.height=base.h+'px';
+    var r2=no.getBoundingClientRect();
+    no.style.position='fixed';
+    no.style.left=r2.left+'px'; no.style.top=r2.top+'px';
+    void yes.offsetWidth;
+  }
+
+  function grow(){
+    var p=Math.min(tries/MAX,1);
+    yes.style.left=lerp(base.l,0,p)+'px';
+    yes.style.top=lerp(base.t,0,p)+'px';
+    yes.style.width=lerp(base.w,window.innerWidth,p)+'px';
+    yes.style.height=lerp(base.h,window.innerHeight,p)+'px';
+    yes.style.fontSize=lerp(24,Math.min(window.innerWidth*0.22,200),p)+'px';
+    yes.style.borderRadius=lerp(999,0,p)+'px';
+    yes.textContent=texts[Math.min(tries,texts.length-1)];
+    if(p>=1){ no.style.display='none'; }
+  }
+
+  function moveNo(){
+    var w=no.offsetWidth, h=no.offsetHeight;
+    var x=Math.random()*(window.innerWidth-w-16)+8;
+    var y=Math.random()*(window.innerHeight-h-16)+8;
+    no.style.left=x+'px'; no.style.top=y+'px';
+  }
+
+  function dodge(e){
+    if(e) e.preventDefault();
+    var now=Date.now();
+    if(now-last<300) return;
+    last=now;
+    detach();
+    tries++;
+    grow();
+    moveNo();
+  }
+
+  no.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse') dodge(e); });
+  no.addEventListener('pointerdown',dodge);
+  no.addEventListener('click',dodge);
+  window.addEventListener('resize',function(){ if(base) grow(); });
+
+  yes.addEventListener('click',function(){
+    document.getElementById('thanks').classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
